@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sizu's Irreplaceability Protocol</title>
+    <style>
+        :root {
+            --bg: #fdfcfb;
+            --card-bg: #ffffff;
+            --accent: #000000;
+            --error: #d63031;
+            --success: #00cec9;
+            --text-main: #2d3436;
+            --text-sub: #b2bec3;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg);
+            font-family: 'Inter', -apple-system, sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden; color: var(--text-main);
+        }
+
+        .container {
+            width: 85%; max-width: 380px;
+            background: var(--card-bg);
+            padding: 40px 25px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.03);
+            text-align: center;
+            z-index: 10;
+            transition: opacity 1.2s ease, filter 1.2s ease;
+        }
+
+        .container.blurred { opacity: 0; filter: blur(25px); pointer-events: none; }
+
+        h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 8px; }
+        p { font-size: 0.85rem; color: #636e72; margin-bottom: 25px; line-height: 1.4; }
+
+        .input-box { text-align: left; margin-bottom: 15px; position: relative; }
+        label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-sub); }
+        
+        input {
+            width: 100%; padding: 15px; margin-top: 5px;
+            border: 1px solid #f1f1f1; border-radius: 12px;
+            background: #f9f9f9; font-size: 1rem;
+            box-sizing: border-box; outline: none;
+        }
+
+        .vs-divider { font-weight: 800; color: #eee; font-style: italic; margin: 10px 0; font-size: 1.1rem; }
+
+        button {
+            width: 100%; padding: 16px; border: none;
+            border-radius: 15px; font-weight: 600; font-size: 1rem;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+
+        #compareBtn { background: var(--accent); color: white; margin-top: 15px; }
+        
+        #jumpBtn {
+            background: #f1f2f6; color: #57606f; margin-top: 10px;
+            position: relative; z-index: 10;
+        }
+
+        #resultsArea { display: none; margin-top: 25px; border-top: 1px solid #f1f1f1; padding-top: 20px; animation: fadeIn 0.8s ease; }
+        .score-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
+        .score-val { font-weight: 800; color: var(--accent); }
+        
+        .err-text {
+            color: var(--error); font-weight: 700; margin: 20px 0;
+            font-size: 0.9rem; line-height: 1.4;
+            padding: 10px; background: rgba(214, 48, 49, 0.05); border-radius: 8px;
+        }
+
+        #repairBtn { background: var(--success); color: white; }
+
+        /* Hacker Screen Overlay */
+        #terminal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; color: #00ff00; font-family: monospace;
+            padding: 25px; box-sizing: border-box; z-index: 9999;
+            text-align: left; font-size: 12px; overflow: hidden; line-height: 1.4;
+        }
+
+        #terminal .console-line { margin-bottom: 8px; opacity: 0; animation: fadeIn 0.2s forwards; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainCard">
+    <h1>Bestie Quality Control v4.0</h1>
+    <p>Testing irreplaceability levels between Jodhpur and Panipat.</p>
+
+    <div class="input-box">
+        <label>Current Bestie (Locked)</label>
+        <input type="text" value="Sizu" readonly style="color: #b2bec3;">
+    </div>
+
+    <div class="vs-divider">V S</div>
+
+    <div class="input-box">
+        <label>Test Subject</label>
+        <input type="text" id="targetName" placeholder="Enter name to compare...">
+    </div>
+
+    <button id="compareBtn" onclick="runAnalysis()">Check for Better Option</button>
+    
+    <button id="jumpBtn" ontouchstart="btnJump(event)" onclick="btnJump(event)">Check Better Bestie than Sizu</button>
+
+    <div id="resultsArea">
+        <div class="score-row"><span>Sizu Quality:</span><span class="score-val">100% (MAX)</span></div>
+        <div class="score-row">
+            <span id="otherLabel">Target Quality:</span>
+            <span class="score-val" style="color:#b2bec3">0.01%</span>
+        </div>
+        
+        <div class="err-text">
+            CRITICAL SYSTEM ERROR:<br>
+            "Search for a 'Better Bestie' has failed. No such entity exists in the database."
+        </div>
+        <button id="repairBtn" onclick="initiateRepair()">Fix System Errors</button>
+    </div>
+</div>
+
+<div id="terminal">
+    <div id="log"></div>
+</div>
+
+<script>
+    let jumpCount = 0;
+    const maxJumps = 4;
+
+    // 1. The Teasing Jumper Logic
+    function btnJump(e) {
+        const btn = document.getElementById('jumpBtn');
+        if (jumpCount < maxJumps) {
+            if (e) e.preventDefault();
+            const padding = 30; 
+            const maxX = window.innerWidth - btn.offsetWidth - padding;
+            const maxY = window.innerHeight - btn.offsetHeight - padding;
+            
+            btn.style.position = 'fixed';
+            btn.style.left = Math.max(padding, Math.random() * maxX) + 'px';
+            btn.style.top = Math.max(padding, Math.random() * maxY) + 'px';
+            btn.style.zIndex = '1000';
+            
+            jumpCount++;
+        } else {
+            alert("Stop clicking this! The system already knows nobody is better than Sizu.");
+            btn.innerText = "Comparison Impossible";
+            btn.style.opacity = '0.3';
+            btn.disabled = true;
+        }
+    }
+
+    // 2. The Analysis Logic
+    function runAnalysis() {
+        const targetInput = document.getElementById('targetName').value.trim();
+        if (!targetInput) return alert("Enter a name to compare first!");
+        
+        document.getElementById('otherLabel').innerText = targetInput + " Quality:";
+        document.getElementById('resultsArea').style.display = 'block';
+        document.getElementById('compareBtn').disabled = true;
+        document.getElementById('jumpBtn').style.opacity = '0.1';
+        document.getElementById('jumpBtn').disabled = true;
+    }
+
+    // 3. The Hacker Finale (Customized for Panipat)
+    function initiateRepair() {
+        document.getElementById('mainCard').classList.add('blurred');
+        setTimeout(() => {
+            document.getElementById('terminal').style.display = 'block';
+            printLog();
+        }, 1000);
+    }
+
+    function printLog() {
+        const log = document.getElementById('log');
+        const lines = [
+            { text: "> Initialization: Friendship_Core_v4.0...", speed: 800 },
+            { text: "> Database Scan: Scanning Panipat (Haryana) cluster...", speed: 1000 },
+            { text: "> Scanning Jodhpur (Rajasthan) local server...", speed: 1000 },
+            { text: "> Locating 'Better Bestie' candidates...", speed: 1200 },
+            { text: "> [SEARCH STATUS]: 0 Results Found in Panipat.", speed: 900 },
+            { text: "> [SEARCH STATUS]: 0 Results Found in Northern India.", speed: 900 },
+            { text: "> ERROR: No one is better than Sizu.", speed: 600 },
+            { text: "> Reason: Budhiya is biologically unique.", speed: 700 },
+            { text: "> Analyzing Labbaik's Joke... Result: 100% Fail.", speed: 800 },
+            { text: "> Deleting 'joke.exe' forever...", speed: 1000 },
+            { text: "> Cleaning system cache...", speed: 1000 },
+            { text: "> Synchronizing Connection: Jodhpur <-> Panipat...", speed: 1500 },
+            { text: "> Memory Restoration... [100% OK]", speed: 400 },
+            { text: "> [REPAIR COMPLETE]", speed: 1000 },
+            { text: "> CLICK ANYWHERE TO CLOSE SYSTEM...", speed: 2000 }
+        ];
+
+        let lineIndex = 0;
+        function typeLine() {
+            if (lineIndex < lines.length) {
+                const newLine = document.createElement('div');
+                newLine.className = 'console-line';
+                newLine.innerHTML = lines[lineIndex].text;
+                log.appendChild(newLine);
+                document.getElementById('terminal').scrollTop = document.getElementById('terminal').scrollHeight;
+                setTimeout(typeLine, lines[lineIndex].speed);
+                lineIndex++;
+            } else {
+                document.getElementById('terminal').onclick = finalReveal;
+            }
+        }
+        typeLine();
+    }
+
+    // 4. The Grand "OOPS" Finale
+    function finalReveal() {
+        const term = document.getElementById('terminal');
+        term.onclick = null;
+        term.innerHTML = `<div style="height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; font-family:sans-serif; padding: 20px;">
+            <h1 style="color:white; font-size:1.8rem; margin-bottom:15px;">OOPS! 😬</h1>
+            <p style="color:#00ff00; font-size:1.2rem; font-weight:700;">IM SORRY BUT NO ONE IS BETTER THAN BUDHIYA.</p>
+            <p style="color:white; font-size:0.9rem; margin-top:30px; opacity:0.7;">System Analysis Complete.<br>Sizu is officially irreplaceable.</p>
+            <div style="font-size:3rem; margin-top:20px;">❤️</div>
+        </div>`;
+        
+        // Confetti Burst
+        for (let i = 0; i < 60; i++) {
+            const confetti = document.createElement('div');
+            confetti.style.position = 'absolute';
+            confetti.style.width = '8px'; confetti.style.height = '8px';
+            confetti.style.backgroundColor = ['#00ff00', '#00cec9', '#ffffff'][Math.floor(Math.random()*3)];
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.top = '-10px';
+            confetti.style.zIndex = '10000';
+            term.appendChild(confetti);
+            confetti.animate([
+                { transform: 'translateY(0) rotate(0)', opacity: 1 },
+                { transform: `translateY(100vh) rotate(${Math.random()*360}deg)`, opacity: 0 }
+            ], { duration: 2000 + Math.random()*2000, easing: 'ease-out' });
+        }
+    }
+</script>
+
+</body>
+</html>
