@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💖 SIBLINGS CODE</title>
+    <style>
+        :root { --bg: #0b071e; --primary: #ff477e; --accent: #00f3ff; --text: #f5f5fa; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: sans-serif; min-height: 100vh; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; }
+        #canvas { position: absolute; top:0; left:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+        .screen { position: absolute; width: 100%; height: 100%; padding: 30px 20px; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; z-index: 5; }
+        .screen.active { display: flex; }
+        h1 { font-size: 2rem; margin-bottom: 10px; color: #fff; }
+        h3 { color: var(--accent); font-family: monospace; font-size: 0.9rem; margin-bottom: 5px; }
+        p { color: #a69ebd; line-height: 1.5; font-size: 1rem; margin-bottom: 25px; max-width: 300px; }
+        .btn { background: linear-gradient(135deg, var(--primary), #de1b54); color: white; border: none; padding: 16px 30px; font-size: 1.05rem; font-weight: 600; border-radius: 15px; cursor: pointer; box-shadow: 0 5px 15px rgba(255,71,126,0.3); width: 100%; max-width: 260px; }
+        .track { width: 100%; max-width: 260px; background: rgba(255,255,255,0.08); height: 6px; border-radius: 10px; margin: 15px 0; }
+        .fill { width: 100%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--primary)); }
+        .lyrics { font-family: monospace; font-size: 0.85rem; background: rgba(255,255,255,0.03); padding: 15px; border-left: 4px solid var(--primary); border-radius: 10px; text-align: left; color: #ffd3dd; max-width: 280px; margin-bottom: 20px; }
+        .circle { width: 120px; height: 120px; margin: 15px auto; border-radius: 50%; border: 2px dashed var(--primary); display: flex; align-items: center; justify-content: center; }
+        .circle.scanning { background: rgba(255,71,126,0.2); box-shadow: 0 0 25px var(--primary); border-style: solid; }
+        .pie { width: 160px; height: 160px; margin: 15px auto; border-radius: 50%; background: conic-gradient(#1c1230 0% 100%); position: relative; }
+        .pie-core { position: absolute; top:12%; left:12%; width:76%; height:76%; background: var(--bg); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+        .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-top: 20px; font-size: 0.85rem; width: 100%; max-width: 260px; }
+        .game { position: relative; width: 100%; max-width: 300px; height: 120px; margin-top: 15px; }
+        #yesBtn { position: absolute; width: 120px; left: 5%; top: 30px; }
+        #noBtn { position: absolute; width: 100px; background: #22173d; left: 60%; top: 30px; z-index: 10; }
+        .mask { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6,3,15,0.96); display: none; align-items: center; justify-content: center; z-index: 100; }
+        .card { background: #19102e; border: 2px solid var(--primary); padding: 30px 20px; border-radius: 20px; text-align: center; width: 85%; max-width: 300px; }
+        .viewport { text-align: left; width: 100%; max-width: 340px; max-height: 80vh; overflow-y: auto; font-size: 1.05rem; white-space: pre-line; line-height: 1.7; color: #fff; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <div id="s1" class="screen active">
+        <h3>[ SYNC ESTABLISHED ]</h3>
+        <h1>Cores Connected!</h1>
+        <div class="track"><div class="fill"></div></div>
+        <div class="lyrics">
+            <b style="color:var(--primary)">🎵 B&D Track Loaded:</b><br>
+            "Screen pe thapa, ye bhai-behen ka naata...<br>
+            Jodhpur se Bali, tera bhai sach batata!"
+        </div>
+        <button id="goS2" class="btn">Open Channel ✨</button>
+    </div>
+
+    <div id="s2" class="screen">
+        <h1>Identity Check</h1>
+        <p style="color:#fff; font-weight:600;">Confirming identity: Mandya 👀😼</p>
+        <div id="pad" class="circle">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.5 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="rgba(255,71,126,0.1)"/></svg>
+        </div>
+        <p style="font-size:0.8rem; color:var(--accent); font-weight:bold;" id="lbl">HOLD HEART TO SECURE CONNECTION</p>
+    </div>
+
+    <div id="s3" class="screen">
+        <h1 id="t3">Analyzing Soul Core...</h1>
+        <div id="wheel" class="pie">
+            <div class="pie-core">
+                <span id="p3" style="font-size:2rem; font-weight:bold; color:var(--primary);">0%</span>
+                <span id="st3" style="font-size:0.6rem; color:#aaa; letter-spacing:1px;">CALIBRATING</span>
+            </div>
+        </div>
+        <div class="legend" id="leg" style="opacity:0;">
+            <div><span style="color:#ff3366">●</span> 70% Bakchod</div>
+            <div><span style="color:#ffcc00">●</span> 10% Kutti</div>
+            <div><span style="color:#00ff66">●</span> 10% Tharki</div>
+            <div><span style="color:#00f3ff">●</span> 10% Gu Khane Wali</div>
+        </div>
+        <button id="goS4" class="btn" style="opacity:0; pointer-events:none; margin-top:20px;">Continue</button>
+    </div>
+
+    <div id="s4" class="screen">
+        <h1>Quick System Check 👺</h1>
+        <p>Are you ready to admit that your brother is the absolute coolest person alive? 🤨</p>
+        <div class="game">
+            <button id="yesBtn" class="btn">Yes, obviously</button>
+            <button id="noBtn" class="btn">No</button>
+        </div>
+    </div>
+
+    <div id="s5" class="screen">
+        <h2 style="font-size:2.5rem; margin-bottom:15px;">😋👉🏻👈🏻</h2>
+        <p style="font-size:1.1rem; color:#fff;">"I know bohot bakchodi ho gyi but yrr ye apne bhai behen ka code ho siblings code..."</p>
+        <button id="goS6" class="btn" style="margin-top:15px;">Decrypt Final Message 🫀</button>
+    </div>
+
+    <div id="s6" class="screen" style="justify-content:flex-start; padding-top:40px;">
+        <div class="viewport" id="box"></div>
+    </div>
+
+    <div id="pop" class="mask">
+        <div class="card">
+            <h2 id="mt" style="color:var(--primary); margin-bottom:10px;">Wait a minute... 🤔</h2>
+            <p id="md" style="color:#dfdcf0; margin-bottom:20px;">Pakka? Jhoot bolegi toh Bali mai barish ho jayegi 🌧️</p>
+            <button class="btn" id="ma">Yeah, I promise!</button>
+        </div>
+    </div>
+
+    <script>
+        // Particles
+        const cv = document.getElementById('canvas'), cx = cv.getContext('2d');
+        let pts = [];
+        function res() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+        window.addEventListener('resize', res); res();
+        for(let i=0;i<40;i++) pts.push({x:Math.random()*cv.width, y:Math.random()*cv.height, r:Math.random()*2+1, s:Math.random()*0.5+0.2});
+        function play() {
+            cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle='rgba(255,255,255,0.3)';
+            pts.forEach(p => { p.y += p.s; if(p.y>cv.height) p.y=0; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2); cx.fill(); });
+            requestAnimationFrame(play);
+        }
+        play();
+
+        // Nav
+        function show(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id==='s3') runPie();
+            if(id==='s6') runType();
+        }
+
+        document.getElementById('goS2').addEventListener('click', () => show('s2'));
+
+        // Scan Handler
+        let t;
+        const pad = document.getElementById('pad');
+        function sStart(e) { if(e.cancelable) e.preventDefault(); pad.classList.add('scanning'); document.getElementById('lbl').innerText="LINKING MATRIX... HOLD IT"; t=setTimeout(() => show('s3'), 1500); }
+        function sEnd() { clearTimeout(t); pad.classList.remove('scanning'); document.getElementById('lbl').innerText="HOLD HEART TO SECURE CONNECTION"; }
+        pad.addEventListener('mousedown', sStart); pad.addEventListener('mouseup', sEnd);
+        pad.addEventListener('touchstart', sStart); pad.addEventListener('touchend', sEnd);
+
+        document.getElementById('goS4').addEventListener('click', () => show('s4'));
+
+        // Dodge
+        const no = document.getElementById('noBtn');
+        function move(e) { if(e.cancelable) e.preventDefault(); no.style.left=Math.floor(Math.random()*160)+'px'; no.style.top=Math.floor(Math.random()*80)+'px'; }
+        no.addEventListener('mouseover', move); no.addEventListener('touchstart', move);
+
+        // Modal
+        let step = 1;
+        document.getElementById('yesBtn').addEventListener('click', () => { step=1; document.getElementById('pop').style.display='flex'; });
+        document.getElementById('ma').addEventListener('click', () => {
+            if(step===1) { step=2; document.getElementById('mt').innerText="HMMMM... 🧐"; document.getElementById('md').innerText="Say it with respect! Admit your brother is a literal genius!"; document.getElementById('ma').innerText="Fine, he is a genius 🙄"; }
+            else if(step===2) { step=3; document.getElementById('mt').innerText="Access Granted! 🏆"; document.getElementById('md').innerText="Okay fine... but you're still a kutti blehhh 😜"; document.getElementById('ma').innerText="Open My Message 🫀"; }
+            else { document.getElementById('pop').style.display='none'; show('s5'); }
+        });
+
+        document.getElementById('goS6').addEventListener('click', () => show('s6'));
+
+        // Pie Engine
+        function runPie() {
+            let p=0; const wh=document.getElementById('wheel'), txt=document.getElementById('p3'), st=document.getElementById('st3'), btn=document.getElementById('goS4'), lg=document.getElementById('leg');
+            const iv=setInterval(() => {
+                p++; txt.innerText=p+'%';
+                if(p<35) st.innerText="Extracting DNA"; else if(p<70) st.innerText="Processing Bakchodi"; else st.innerText="Finalizing Matrix";
+                if(p<=70) wh.style.background=`conic-gradient(#ff3366 0% ${p}%, #1c1230 ${p}% 100%)`;
+                else if(p<=80) wh.style.background=`conic-gradient(#ff3366 0% 70%, #ffcc00 70% ${p}%, #1c1230 ${p}% 100%)`;
+                else if(p<=90) wh.style.background=`conic-gradient(#ff3366 0% 70%, #ffcc00 70% 80%, #00ff66 80% ${p}%, #1c1230 ${p}% 100%)`;
+                else wh.style.background=`conic-gradient(#ff3366 0% 70%, #ffcc00 70% 80%, #00ff66 80% 90%, #00f3ff 90% ${p}%)`;
+                if(p>=100) { clearInterval(iv); document.getElementById('t3').innerText="Analysis Complete ✅"; st.innerText="VERIFIED KUTTI"; lg.style.opacity="1"; btn.style.opacity="1"; btn.style.pointerEvents="auto"; }
+            }, 15);
+        }
+
+        // Letter Engine
+        const msg = `Happiest birthday my cute lil sister 🥺🫀\n\nAaj bhi vo din yaad hai jab aapse mila tha suruaat mai bohot cherte the ek dusre ko 😑\nBut our bond keep getting stronger 😭🫀\n\nI know bali or jodhpur bohot dur hai aapko bohot cheeze akele sehni padti hai 🥹✨\nUn sab ke liye dil se maafi 🫠🎀\n\nBoii really loves her sister like no one 🥺🎀🫀\nI'll always be with you 🤪\nAkhir tang bhi krna haj zindagi bhar 😾😾🔪\n\nIk mai lamba paragraph likh ni pata but 🥺🎀even words can't describe how im feeling\nMai hamesha aapjo khus dekhna chahata hu life mai aage bas...👀☝🏻\n\nBohot rukawat aayegi rukna mat\nWarna aapka bhai hai na gu khiladuga 👺👺\n\nAnyways itna frank na ho okay na aap abhi bhi kutti ho blehhhh!!!😆😆\n\n\n-- 🎬 B&D Productions\n[ Siblings Code: Hardcoded Forever ] 🔒`;
+        function runType() {
+            let i=0; const b=document.getElementById('box'); b.innerHTML="";
+            function type() { if(i<msg.length) { b.innerHTML += msg.charAt(i)==='\n'?'<br>':msg.charAt(i); i++; setTimeout(type, 20); b.scrollTop=b.scrollHeight; } }
+            type();
+        }
+    </script>
+</body>
+</html>
